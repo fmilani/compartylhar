@@ -1,36 +1,93 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
 
-/* https://github.com/vercel/next.js/discussions/41745#discussioncomment-3964086 */
+@theme inline {
+  --font-sans: var(--font-nunito);
+  --color-brand: var(--color-cyan-700);
+}
+
+@utility brand-gradient {
+  background-image: linear-gradient(
+    to right,
+    var(--color-cyan-700),
+    var(--color-teal-600)
+  );
+}
+
+@utility brand-text {
+  background-image: linear-gradient(
+    to right,
+    var(--color-cyan-700),
+    var(--color-teal-600)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
 @layer base {
-  [data-nextjs-scroll-focus-boundary] {
-    display: contents;
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 }
 
-:root {
-  --primary-color: #0e7490;
+/* Text fields share one look: white, rounded, a brand ring on focus. */
+@layer components {
+  .text-field {
+    @apply block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none placeholder:text-sm placeholder:text-gray-700/54 focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand;
+  }
 }
 
-/* Override default focus colors for tailwindcss-forms https://github.com/tailwindlabs/tailwindcss-forms */
-[type='text']:focus,
-[type='email']:focus,
-[type='url']:focus,
-[type='password']:focus,
-[type='number']:focus,
-[type='date']:focus,
-[type='datetime-local']:focus,
-[type='month']:focus,
-[type='search']:focus,
-[type='tel']:focus,
-[type='checkbox']:focus,
-[type='radio']:focus,
-[type='time']:focus,
-[type='week']:focus,
-[multiple]:focus,
-textarea:focus,
-select:focus {
-  --tw-ring-color: var(--primary-color);
-  border-color: var(--primary-color);
+/* Toasts stack at the bottom center, newest in front. ui-sdk places the region. */
+[data-slot="toast-region"] {
+  margin-bottom: 1rem;
+  width: min(36rem, calc(100% - 2rem));
+  height: var(--toast-front-height);
+  z-index: 50;
+}
+
+[data-slot="toast"] {
+  --y: calc(var(--toast-index) * -10px);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: calc(100 - var(--toast-index));
+  overflow: hidden;
+  height: var(--toast-height);
+  translate: var(--toast-swipe-x, 0px)
+    calc(var(--y) + var(--toast-swipe-y, 0px));
+  scale: calc(1 - var(--toast-index) * 0.05);
+  transition-property: translate, scale, opacity, height;
+  transition-duration: 300ms;
+  user-select: none;
+}
+
+[data-slot="toast"]:not([data-front], [data-expanded]) {
+  height: var(--toast-front-height);
+}
+
+[data-slot="toast"][data-starting-style][data-front] {
+  --y: 150%;
+}
+
+[data-slot="toast"]:is(
+    [data-starting-style]:not([data-front]),
+    [data-ending-style]
+  ) {
+  opacity: 0;
+}
+
+[data-slot="toast"][data-swiping] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="toast"] {
+    transition-property: opacity;
+  }
 }

@@ -1,9 +1,7 @@
-import React from 'react';
-
-export default function LoadingPageId() {
+export default function Loading() {
   return (
-    <div className="h-full flex items-center justify-center text-xl font-extralight">
-      Loading...
+    <div className="flex flex-1 items-center justify-center text-xl font-extralight">
+      Carregando...
     </div>
   );
 }

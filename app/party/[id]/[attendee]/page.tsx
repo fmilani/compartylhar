@@ -1,40 +1,58 @@
-import ExpenseButton from '../../../../components/ExpenseButton';
+import type { Metadata } from "next";
+import { getAttendeeExpenses } from "@/lib/party";
+import { ExpenseToggle } from "./expense-toggle";
 
-async function getExpensesResponse({ id, attendee }: any) {
-  return await fetch(
-    `https://fmilani-party-charger.builtwithdark.com/party/${id}/${attendee}`
-  ).then((r) => r.json());
+export async function generateMetadata({
+  params,
+}: PageProps<"/party/[id]/[attendee]">): Promise<Metadata> {
+  const { id, attendee } = await params;
+  const { partyName } = await getAttendeeExpenses(
+    id,
+    decodeURIComponent(attendee),
+  );
+  return { title: partyName };
 }
 
-export default async function PartyAttendee({ params }: any) {
-  const { id, attendee } = params;
-  const data = await getExpensesResponse({ id, attendee });
-  const { partyName, attendeeName, expenses } = data;
+export default async function AttendeePage({
+  params,
+}: PageProps<"/party/[id]/[attendee]">) {
+  const { id, attendee: encoded } = await params;
+  const attendee = decodeURIComponent(encoded);
+  const { partyName, attendeeName, expenses } = await getAttendeeExpenses(
+    id,
+    attendee,
+  );
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-center my-8">{partyName}</h1>
+      <h1 className="my-8 text-center text-3xl font-bold">{partyName}</h1>
       {expenses.length > 0 ? (
         <>
-          <h3 className="text-xl font-bold">{`${attendeeName}, diz aí o que você vai dividir!`}</h3>
-          <h3 className="text-sm mb-8">
-            É só clicar nos items que você vai dividir.
+          <h2 className="text-xl font-bold">
+            {attendeeName}, diz aí o que você vai dividir!
+          </h2>
+          <p className="mb-8 text-sm">
+            É só clicar nos itens que você vai dividir.
             <br />
             Sua escolha é salva a cada clique.
-          </h3>
-          <div className="grid grid-cols-1 gap-2 justify-center">
-            {expenses.map((expense: any) => (
-              <ExpenseButton
-                key={expense.description}
-                expense={expense}
-                id={id}
-                attendee={attendee}
-              />
+          </p>
+          <ul className="grid grid-cols-1 gap-2">
+            {expenses.map((expense) => (
+              <li key={expense.description}>
+                <ExpenseToggle
+                  partyId={id}
+                  attendee={attendee}
+                  description={expense.description}
+                  shared={expense.share}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         </>
       ) : (
-        <h3 className="text-xl font-bold">{`${attendeeName}, nenhuma despesa foi adicionada ainda!`}</h3>
+        <h2 className="text-xl font-bold">
+          {attendeeName}, nenhuma despesa foi adicionada ainda!
+        </h2>
       )}
     </>
   );

@@ -1,19 +1,14 @@
-import Link from 'next/link';
+import Link from "next/link";
 
-export default function Page() {
+export default function Home() {
   return (
-    <div className="h-full flex flex-col">
-      <div className="flex-1 flex flex-col items-center justify-center text-center">
-        <span className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-700 to-teal-600">
-          Faça as contas da sua festa com facilidade
-        </span>
-        <Link
-          href="/party"
-          className="no-underline hover:underline text-xl font-light"
-        >
-          Começar →
-        </Link>
-      </div>
+    <div className="flex flex-1 flex-col items-center justify-center gap-2 py-16 text-center">
+      <h1 className="brand-text text-4xl font-bold">
+        Faça as contas da sua festa com facilidade
+      </h1>
+      <Link href="/party" className="text-xl font-light hover:underline">
+        Começar →
+      </Link>
     </div>
   );
 }
