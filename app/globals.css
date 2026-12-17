@@ -1,36 +1,202 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
 
-/* https://github.com/vercel/next.js/discussions/41745#discussioncomment-3964086 */
+@theme inline {
+  --font-sans: var(--font-bricolage);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-paper: #fffdf7;
+  --color-cream: #f2ebdd;
+  --color-ink: #1c1915;
+  --color-muted: #6b6356;
+  --color-coral: #ff5c39;
+  --color-lime: #d8f55e;
+  --color-sky: #a6dbff;
+  --color-lilac: #cfbcff;
+  --color-butter: #ffd86b;
+
+  --shadow-hard: 3px 3px 0 0 var(--color-ink);
+  --shadow-hard-sm: 2px 2px 0 0 var(--color-ink);
+}
+
 @layer base {
-  [data-nextjs-scroll-focus-boundary] {
-    display: contents;
+  html {
+    background-color: var(--color-cream);
+  }
+
+  body {
+    /* A faint dot grid, like the paper under a notebook. */
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-ink) 13%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-coral);
+    outline-offset: 2px;
   }
 }
 
-:root {
-  --primary-color: #0e7490;
+/* Small mono caps for labels and metadata. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
-/* Override default focus colors for tailwindcss-forms https://github.com/tailwindlabs/tailwindcss-forms */
-[type='text']:focus,
-[type='email']:focus,
-[type='url']:focus,
-[type='password']:focus,
-[type='number']:focus,
-[type='date']:focus,
-[type='datetime-local']:focus,
-[type='month']:focus,
-[type='search']:focus,
-[type='tel']:focus,
-[type='checkbox']:focus,
-[type='radio']:focus,
-[type='time']:focus,
-[type='week']:focus,
-[multiple]:focus,
-textarea:focus,
-select:focus {
-  --tw-ring-color: var(--primary-color);
-  border-color: var(--primary-color);
+/* A card with an ink outline and a hard shadow. */
+@utility panel {
+  @apply rounded-2xl border-2 border-ink bg-paper p-5 shadow-hard sm:p-6;
+}
+
+@utility input {
+  @apply block w-full rounded-xl border-2 border-ink bg-paper px-3.5 py-2.5 text-base transition-shadow outline-none placeholder:text-muted/60 focus-visible:shadow-hard-sm focus-visible:outline-none;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-5 py-2.5 font-bold whitespace-nowrap shadow-hard transition-[translate,box-shadow,background-color] duration-100 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:opacity-70;
+}
+
+@utility btn-ink {
+  @apply btn bg-ink text-paper hover:bg-ink/85;
+}
+
+@utility btn-paper {
+  @apply btn bg-paper text-ink hover:bg-lime;
+}
+
+@utility btn-coral {
+  @apply btn bg-coral text-ink hover:bg-coral/85;
+}
+
+/* A round icon button without chrome. */
+@utility btn-icon {
+  @apply inline-grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-ink hover:text-paper data-pending:opacity-50;
+}
+
+/* Paper with a torn, zigzag bottom edge. Put it in a `receipt-frame` for an outline. */
+@utility receipt {
+  --zig: 9px;
+  background: var(--color-paper);
+  padding-bottom: calc(var(--zig) + 1.25rem);
+  mask: conic-gradient(
+      from -45deg at bottom,
+      #0000,
+      #000 1deg 89deg,
+      #0000 90deg
+    )
+    50% / calc(2 * var(--zig)) 100%;
+}
+
+/* Outlines and shadows whatever shape its child has, zigzags included. */
+@utility receipt-frame {
+  filter: drop-shadow(2px 0 0 var(--color-ink))
+    drop-shadow(-2px 0 0 var(--color-ink))
+    drop-shadow(0 2px 0 var(--color-ink))
+    drop-shadow(0 -2px 0 var(--color-ink))
+    drop-shadow(4px 4px 0 var(--color-ink));
+}
+
+/* Toasts stack at the bottom center, newest in front. ui-sdk places the region. */
+[data-slot="toast-region"] {
+  margin-bottom: 1rem;
+  width: min(26rem, calc(100% - 2rem));
+  height: var(--toast-front-height);
+  z-index: 50;
+}
+
+[data-slot="toast"] {
+  --y: calc(var(--toast-index) * -10px);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: calc(100 - var(--toast-index));
+  overflow: hidden;
+  height: var(--toast-height);
+  translate: var(--toast-swipe-x, 0px)
+    calc(var(--y) + var(--toast-swipe-y, 0px));
+  scale: calc(1 - var(--toast-index) * 0.05);
+  transition-property: translate, scale, opacity, height;
+  transition-duration: 300ms;
+  user-select: none;
+}
+
+[data-slot="toast"]:not([data-front], [data-expanded]) {
+  height: var(--toast-front-height);
+}
+
+[data-slot="toast"][data-starting-style][data-front] {
+  --y: 150%;
+}
+
+[data-slot="toast"]:is(
+    [data-starting-style]:not([data-front]),
+    [data-ending-style]
+  ) {
+  opacity: 0;
+}
+
+[data-slot="toast"][data-swiping] {
+  transition: none;
+}
+
+/* Alert dialogs open centered over a dimmed page. */
+[data-slot="alert-dialog-backdrop"] {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  backdrop-filter: blur(2px);
+  transition: opacity 150ms;
+}
+
+[data-slot="alert-dialog-backdrop"]:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  opacity: 0;
+}
+
+[data-slot="alert-dialog-content"] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  transition-property: opacity, scale, rotate;
+  transition-duration: 150ms;
+}
+
+[data-slot="alert-dialog-content"]:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  opacity: 0;
+  scale: 0.94;
+  rotate: -2deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="toast"] {
+    transition-property: opacity;
+  }
+
+  [data-slot="alert-dialog-content"] {
+    transition-property: opacity;
+  }
 }

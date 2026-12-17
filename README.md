@@ -1,34 +1,51 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# comPARTYlhar
 
-## Getting Started
+Split a party's bill so everyone pays only for what they had. Some people drink and some don't,
+some eat meat and some don't: the host lists the party's expenses, invites the guests with a link,
+and each guest marks the expenses they share. Every expense is split evenly among the people who
+marked it, and everyone sees their share right away.
 
-First, run the development server:
+Built with [Next.js](https://nextjs.org) 16 (App Router, Cache Components, Server Actions), React 19,
+Tailwind CSS 4, [ui-sdk](https://ui-sdk.dev) and Bun.
+
+## How it works
+
+- **Create a party** on the home page with its name and your name. You're its host.
+- **Add expenses** (description and value). Only the host can add or remove them.
+- **Invite guests** with the party link. Each guest joins with their name; a cookie remembers them
+  on that browser.
+- **Mark expenses**: each guest taps the ones they share and sees their part, and everyone's, live.
+- **Personal links** (`/p/<party>/k/<token>`) sign a browser in as a guest, to switch devices. The
+  host can copy any guest's link to mark expenses for them.
+
+Leftover cents go to the first guests who joined, so the shares always add up to the expense.
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
+bun install
+cp .env.example .env.local   # then fill in SUPABASE_SECRET_KEY
+bun dev                      # http://localhost:3000
+bun test                     # unit tests for the split math
+bun run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Data
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+Data lives in Supabase Postgres (project `yescifbwxuzgqtbzbxje`). The schema is in
+`supabase/migrations/`.
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+- Only the Next.js server talks to the database, with `@supabase/supabase-js` and the secret key
+  (`lib/db.ts`, imported only by server code). Guests are identified by the app's own cookie
+  tokens, not Supabase Auth, and every Server Action checks them.
+- Row level security is on with no policies, and the `anon` and `authenticated` roles have no
+  grants, so the publishable key can't read or write anything.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+Changing the schema:
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```bash
+export SUPABASE_ACCESS_TOKEN=...                # a personal access token
+bunx supabase migration new <name>              # write the SQL in the new file
+bunx supabase db push --remote                  # apply it to the project
+bunx supabase gen types --lang typescript --linked > lib/database.types.ts
+```
