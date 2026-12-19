@@ -5,8 +5,8 @@ import { removeExpenseAction, setShareAction } from "@/app/actions";
 import {
   Avatar,
   Check,
-  LineText,
   ReceiptTotal,
+  Sharers,
   lineClass,
 } from "@/components/receipt";
 import { formatCents, splitExpenses } from "@/lib/split";
@@ -17,6 +17,7 @@ export function ExpenseList() {
   const { party, me, run, preview } = useParty();
   const meId = me!.id;
   const split = splitExpenses(party.expenses);
+  const byId = new Map(party.guests.map((g) => [g.id, g]));
   const marked = party.expenses.filter((e) => e.guestIds.includes(meId)).length;
 
   return (
@@ -70,14 +71,24 @@ export function ExpenseList() {
                     className={`${lineClass} hover:bg-ink/5 data-pressed:hover:bg-lime`}
                   >
                     <Check />
-                    <LineText
-                      title={expense.description}
-                      detail={`${formatCents(expense.cents)} · ${
-                        people === 0
-                          ? "ninguém ainda"
-                          : `÷ ${people} ${people === 1 ? "pessoa" : "pessoas"}`
-                      }`}
-                    />
+                    <span className="grid min-w-0 gap-1">
+                      <span className="flex min-w-0 items-baseline gap-2">
+                        <span className="truncate font-semibold">
+                          {expense.description}
+                        </span>
+                        <span className="shrink-0 font-mono text-xs text-ink/60">
+                          {formatCents(expense.cents)}
+                          {people > 1 && ` ÷ ${people}`}
+                        </span>
+                      </span>
+                      <Sharers
+                        meId={meId}
+                        people={expense.guestIds.flatMap((id) => {
+                          const guest = byId.get(id);
+                          return guest ? [guest] : [];
+                        })}
+                      />
+                    </span>
                     <span
                       className={`font-mono tabular-nums ${shared ? "font-semibold" : "text-ink/35"}`}
                     >

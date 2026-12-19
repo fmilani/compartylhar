@@ -114,6 +114,23 @@
     drop-shadow(4px 4px 0 var(--color-ink));
 }
 
+/* Accordion panels slide open and closed. */
+.accordion-panel {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+  transition: height 180ms ease-out;
+}
+
+.accordion-panel:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion-panel {
+    transition: none;
+  }
+}
+
 /* A new line on a receipt slides in. */
 @keyframes line-in {
   from {

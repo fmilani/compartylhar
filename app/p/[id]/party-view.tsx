@@ -1,7 +1,7 @@
 "use client";
 
-import { Receipt } from "@/components/receipt";
-import { formatCents, splitExpenses } from "@/lib/split";
+import { Receipt, Sharers } from "@/components/receipt";
+import { formatCents } from "@/lib/split";
 import { CopyLink } from "./copy-link";
 import { ExpenseList } from "./expense-list";
 import { GuestList } from "./guest-list";
@@ -67,11 +67,19 @@ function VisitorView() {
           <p className="eyebrow text-ink!">O que tem na festa</p>
           <ul className="mt-3 border-t-2 border-dashed border-ink pt-2">
             {party.expenses.map((e) => (
-              <li key={e.id} className="flex justify-between gap-4 px-2 py-2">
-                <span className="truncate font-semibold">{e.description}</span>
-                <span className="font-mono text-sm tabular-nums">
-                  {formatCents(e.cents)}
+              <li key={e.id} className="grid gap-1 px-2 py-2">
+                <span className="flex justify-between gap-4">
+                  <span className="truncate font-semibold">{e.description}</span>
+                  <span className="font-mono text-sm tabular-nums">
+                    {formatCents(e.cents)}
+                  </span>
                 </span>
+                <Sharers
+                  people={e.guestIds.flatMap((id) => {
+                    const guest = party.guests.find((g) => g.id === id);
+                    return guest ? [guest] : [];
+                  })}
+                />
               </li>
             ))}
           </ul>
@@ -134,7 +142,6 @@ function SavingIndicator() {
 
 function WhoPays() {
   const { party } = useParty();
-  const split = splitExpenses(party.expenses);
   const total = party.expenses.reduce((sum, e) => sum + e.cents, 0);
   const unclaimed = party.expenses
     .filter((e) => e.guestIds.length === 0)
@@ -157,13 +164,7 @@ function WhoPays() {
       <p className="mt-1.5 font-mono text-xs text-muted">
         {formatCents(claimed)} de {formatCents(total)} já tem dono
       </p>
-      <GuestList
-        rows={party.guests.map((g) => ({
-          ...g,
-          cents: split.totalFor(g.id),
-          sharing: party.expenses.filter((e) => e.guestIds.includes(g.id)).length,
-        }))}
-      />
+      <GuestList />
       {unclaimed > 0 && (
         <p className="mt-3 rounded-xl border-2 border-dashed border-ink bg-butter/60 p-3 text-sm">
           <strong className="font-mono">{formatCents(unclaimed)}</strong> em
