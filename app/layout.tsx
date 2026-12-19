@@ -42,15 +42,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Link>
         </header>
         <main className="flex flex-1 flex-col pb-12">{children}</main>
-        <footer className="flex justify-center border-t-2 border-dashed border-ink/20 py-5">
-          <a
-            href="https://www.github.com/fmilani"
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className="eyebrow hover:text-ink"
-          >
-            feito por fmilani
-          </a>
+        <footer className="flex justify-center border-t-2 border-dashed border-ink/20 py-5 text-sm text-muted">
+          <p>
+            Feito com ❤️ por{" "}
+            <a
+              href="https://www.felipem.co"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-ink underline decoration-coral decoration-2 underline-offset-2 hover:decoration-ink"
+            >
+              felipem.co
+            </a>
+          </p>
         </footer>
         <Toaster />
       </body>
