@@ -1,4 +1,4 @@
-# comPARTYlhar
+# compartylhar
 
 Split a party's bill so everyone pays only for what they had. Some people drink and some don't,
 some eat meat and some don't: the host lists the party's expenses, invites the guests with a link,

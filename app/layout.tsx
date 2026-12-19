@@ -16,7 +16,7 @@ const mono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "comPARTYlhar", template: "%s · comPARTYlhar" },
+  title: { default: "compartylhar", template: "%s · compartylhar" },
   description:
     "Liste as despesas da festa, chame a galera e cada um paga só o que consumiu.",
 };
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-4 font-sans text-ink sm:px-6">
         <header className="flex items-center justify-between gap-4 py-5">
-          <Link href="/" aria-label="comPARTYlhar, início">
+          <Link href="/" aria-label="compartylhar, início">
             <Logo />
           </Link>
           <Link href="/" className="btn-paper px-4! py-1.5! text-sm">
