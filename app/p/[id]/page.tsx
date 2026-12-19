@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentGuest, getGuestTokens, getParty } from "@/lib/party";
 import { PartyProvider } from "./party-context";
+import { PartyFallback } from "./party-preview";
 import { PartyView } from "./party-view";
 import { RefreshOnFocus } from "./refresh-on-focus";
 
@@ -21,7 +22,7 @@ export async function generateMetadata({
 
 export default function PartyPage({ params }: PageProps<"/p/[id]">) {
   return (
-    <Suspense fallback={<PartySkeleton />}>
+    <Suspense fallback={<PartyFallback />}>
       {params.then(({ id }) => (
         <Party id={id} />
       ))}
@@ -43,21 +44,5 @@ async function Party({ id }: { id: string }) {
       <PartyView />
       <RefreshOnFocus />
     </PartyProvider>
-  );
-}
-
-function PartySkeleton() {
-  return (
-    <div className="animate-pulse">
-      <div className="pt-2 pb-6">
-        <div className="h-3 w-32 rounded bg-ink/10" />
-        <div className="mt-3 h-10 w-2/3 rounded-lg bg-ink/10" />
-        <div className="mt-4 h-6 w-64 rounded-full bg-ink/10" />
-      </div>
-      <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
-        <div className="h-80 rounded-2xl bg-ink/10" />
-        <div className="h-64 rounded-2xl bg-ink/10" />
-      </div>
-    </div>
   );
 }

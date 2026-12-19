@@ -9,10 +9,11 @@ import {
 } from "react";
 import { toast } from "@ui-sdk/react/toast";
 import { createPartyAction } from "./actions";
-import { PartyProvider } from "./p/[id]/party-context";
-import { PartyView } from "./p/[id]/party-view";
-
-type NewParty = { id: string; name: string; hostName: string };
+import {
+  PartyPreview,
+  rememberNewParty,
+  type NewParty,
+} from "./p/[id]/party-preview";
 
 const CreateContext = createContext<((party: NewParty) => void) | null>(null);
 
@@ -33,6 +34,7 @@ export function PartyCreator({ children }: { children: ReactNode }) {
   function create(party: NewParty) {
     startTransition(async () => {
       setCreating(party);
+      rememberNewParty(party);
       window.scrollTo({ top: 0 });
       let result;
       try {
@@ -44,20 +46,9 @@ export function PartyCreator({ children }: { children: ReactNode }) {
     });
   }
 
-  const host = { id: "host", name: creating?.hostName ?? "", isHost: true };
-
   return (
     <>
-      {creating && (
-        <PartyProvider
-          preview
-          party={{ id: creating.id, name: creating.name, guests: [host], expenses: [] }}
-          me={host}
-          tokens={{}}
-        >
-          <PartyView />
-        </PartyProvider>
-      )}
+      {creating && <PartyPreview party={creating} />}
       {/* Hidden rather than unmounted, so a failed attempt keeps what was typed. */}
       <div hidden={!!creating} className="contents">
         <CreateContext value={create}>{children}</CreateContext>
