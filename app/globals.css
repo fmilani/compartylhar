@@ -131,6 +131,14 @@
   }
 }
 
+/* A receipt's stamp lands with a thump. */
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
 /* A new line on a receipt slides in. */
 @keyframes line-in {
   from {
@@ -143,6 +151,12 @@
   @keyframes line-in {
     from {
       opacity: 1;
+    }
+  }
+
+  @keyframes stamp {
+    from {
+      opacity: 0.9;
     }
   }
 }

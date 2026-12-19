@@ -19,7 +19,7 @@ export function Receipt({
 
 /** One line of a receipt. Marked lines get the highlighter. */
 export const lineClass =
-  "group grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors data-pressed:bg-lime";
+  "group grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors data-pressed:bg-lime data-disabled:cursor-default";
 
 export function Check() {
   return (

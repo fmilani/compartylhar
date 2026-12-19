@@ -20,7 +20,7 @@ export function JoinForm() {
           .slice(0, MAX_TEXT);
         if (!name) return setError("Diz como você se chama.");
         // Joined at once: the page switches to the guest's receipt while the server saves them.
-        const guest = { id: crypto.randomUUID(), name, isHost: false };
+        const guest = { id: crypto.randomUUID(), name, isHost: false, done: false };
         run({ type: "join", guest }, () => joinPartyAction(party.id, guest.id, name));
       }}
       className="mt-4 grid gap-3 sm:flex sm:items-end"

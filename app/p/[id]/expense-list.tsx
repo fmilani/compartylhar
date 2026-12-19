@@ -1,7 +1,11 @@
 "use client";
 
 import { Toggle } from "@ui-sdk/react/toggle";
-import { removeExpenseAction, setShareAction } from "@/app/actions";
+import {
+  removeExpenseAction,
+  setDoneAction,
+  setShareAction,
+} from "@/app/actions";
 import {
   Avatar,
   Check,
@@ -19,17 +23,25 @@ export function ExpenseList() {
   const split = splitExpenses(party.expenses);
   const byId = new Map(party.guests.map((g) => [g.id, g]));
   const marked = party.expenses.filter((e) => e.guestIds.includes(meId)).length;
+  const done = me!.done;
+  const setDone = (next: boolean) =>
+    run({ type: "done", guestId: meId, done: next }, () =>
+      setDoneAction(party.id, next),
+    );
 
   return (
     <>
-      <div className="flex items-center gap-3">
+      <div className="relative flex items-center gap-3">
+        {done && <ClosedStamp />}
         <Avatar name={me!.name} />
         <div className="min-w-0">
           <h2 className="font-bold">A conta de {me!.name}</h2>
           <p className="font-mono text-xs text-ink/60">
             {party.expenses.length === 0
               ? "NADA PRA MARCAR AINDA"
-              : `${marked} DE ${party.expenses.length} MARCADAS`}
+              : done
+                ? "CONTA FECHADA"
+                : `${marked} DE ${party.expenses.length} MARCADAS`}
           </p>
         </div>
       </div>
@@ -43,7 +55,9 @@ export function ExpenseList() {
       ) : (
         <>
           <p className="mt-4 border-t-2 border-dashed border-ink pt-3 pb-1 text-sm text-muted">
-            Marque o que você consumiu.
+            {done
+              ? "Você fechou sua conta. Pra mudar alguma coisa, toque em Editar."
+              : "Marque o que você consumiu e feche sua conta no final."}
           </p>
           <ul className="grid gap-0.5">
             {party.expenses.map((expense) => {
@@ -56,7 +70,7 @@ export function ExpenseList() {
                 >
                   <Toggle
                     pressed={shared}
-                    disabled={preview}
+                    disabled={preview || done}
                     onPressedChange={(next) =>
                       run(
                         {
@@ -114,6 +128,44 @@ export function ExpenseList() {
       )}
 
       <ReceiptTotal label="Sua parte" value={formatCents(split.totalFor(meId))} />
+
+      {party.expenses.length > 0 &&
+        (done ? (
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold">✓ Conta fechada</p>
+            <button
+              type="button"
+              disabled={preview}
+              onClick={() => setDone(false)}
+              className="btn-paper px-4! py-1.5! text-sm"
+            >
+              Editar
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={preview}
+            onClick={() => setDone(true)}
+            className="btn-coral mt-4 w-full"
+          >
+            {marked === 0
+              ? "Não consumi nada, fechar conta"
+              : "Pronto, fechar minha conta"}
+          </button>
+        ))}
     </>
+  );
+}
+
+/** A rubber stamp across the top of a closed receipt. */
+function ClosedStamp() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2 rotate-[-8deg] animate-[stamp_220ms_ease-out] rounded-md border-[3px] border-coral px-2 py-0.5 font-mono text-sm font-bold tracking-[0.2em] text-coral uppercase opacity-90 mix-blend-multiply"
+    >
+      Fechada
+    </span>
   );
 }

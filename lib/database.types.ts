@@ -78,6 +78,7 @@ export type Database = {
       guests: {
         Row: {
           created_at: string
+          done_at: string | null
           id: string
           is_host: boolean
           name: string
@@ -88,6 +89,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          done_at?: string | null
           id?: string
           is_host?: boolean
           name: string
@@ -97,6 +99,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          done_at?: string | null
           id?: string
           is_host?: boolean
           name?: string

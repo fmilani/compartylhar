@@ -95,7 +95,7 @@ function MemberView() {
     <>
       <Heading />
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
-        <div className="grid gap-8">
+        <div className="grid min-w-0 gap-8">
           <Receipt>
             <ExpenseList />
           </Receipt>
@@ -106,7 +106,7 @@ function MemberView() {
             </div>
           )}
         </div>
-        <aside className="grid gap-6">
+        <aside className="grid min-w-0 gap-6">
           {me!.isHost && (
             <div className="panel bg-sky!">
               <h2 className="text-lg font-bold">Chame a galera</h2>
@@ -123,6 +123,39 @@ function MemberView() {
         </aside>
       </div>
     </>
+  );
+}
+
+const names = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+
+/** Whether everyone has closed their bill, and who's still marking. */
+function ClosingStatus() {
+  const { party, me } = useParty();
+  if (party.expenses.length === 0) return null;
+  const open = party.guests.filter((g) => !g.done);
+  const closed = party.guests.length - open.length;
+
+  if (open.length === 0) {
+    return (
+      <p
+        role="status"
+        className="mt-3 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-sm font-semibold"
+      >
+        ✓ Todo mundo fechou a conta. Os valores estão certos!
+      </p>
+    );
+  }
+  return (
+    <p
+      role="status"
+      className="mt-3 rounded-xl border-2 border-dashed border-ink px-3 py-2 text-sm"
+    >
+      <strong className="font-mono">
+        {closed} de {party.guests.length}
+      </strong>{" "}
+      fecharam a conta. Falta{open.length > 1 ? "m" : ""}{" "}
+      {names.format(open.map((g) => (g.id === me?.id ? "você" : g.name)))}.
+    </p>
   );
 }
 
@@ -151,6 +184,7 @@ function WhoPays() {
   return (
     <div className="panel">
       <h2 className="text-lg font-bold">Quem paga quanto</h2>
+      <ClosingStatus />
       <div
         className="mt-3 h-2.5 overflow-hidden rounded-full border-2 border-ink bg-paper"
         role="img"

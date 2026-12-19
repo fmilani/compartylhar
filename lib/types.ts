@@ -2,6 +2,8 @@ export type Guest = {
   id: string;
   name: string;
   isHost: boolean;
+  /** Confirmed they've marked everything they share. Their receipt is locked until they reopen it. */
+  done: boolean;
 };
 
 export type Expense = {

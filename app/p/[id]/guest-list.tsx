@@ -34,7 +34,7 @@ export function GuestList() {
           <AccordionItem
             key={guest.id}
             value={guest.id}
-            className={`group/guest animate-[line-in_200ms_ease-out] rounded-xl transition-colors ${isMe ? "bg-lime/60" : "data-open:bg-ink/[0.04]"}`}
+            className={`group/guest min-w-0 animate-[line-in_200ms_ease-out] rounded-xl transition-colors ${isMe ? "bg-lime/60" : "data-open:bg-ink/[0.04]"}`}
           >
             <div className="flex items-center gap-1 pr-1">
               <AccordionHeader className="min-w-0 flex-1">
@@ -54,10 +54,22 @@ export function GuestList() {
                         </span>
                       )}
                     </span>
-                    <span className="block truncate font-mono text-xs text-ink/60">
-                      {mine.length === 0
-                        ? "não marcou nada"
-                        : `${mine.length} ${mine.length === 1 ? "item" : "itens"}`}
+                    <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-ink/60">
+                      {party.expenses.length > 0 &&
+                        (guest.done ? (
+                          <span className="shrink-0 rounded-sm bg-ink px-1 text-[10px] font-semibold tracking-wider text-lime uppercase">
+                            fechou
+                          </span>
+                        ) : (
+                          <span className="shrink-0 rounded-sm border border-dashed border-ink/50 px-1 text-[10px] tracking-wider uppercase">
+                            marcando
+                          </span>
+                        ))}
+                      <span className="truncate">
+                        {mine.length === 0
+                          ? "nada"
+                          : `${mine.length} ${mine.length === 1 ? "item" : "itens"}`}
+                      </span>
                     </span>
                   </span>
                   <span className="shrink-0 font-mono font-semibold tabular-nums">

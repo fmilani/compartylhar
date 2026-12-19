@@ -6,15 +6,15 @@ const base: PartyState = {
     id: "p",
     name: "Churrasco",
     guests: [
-      { id: "ana", name: "Ana", isHost: true },
-      { id: "bia", name: "Bia", isHost: false },
-      { id: "caio", name: "Caio", isHost: false },
+      { id: "ana", name: "Ana", isHost: true, done: false },
+      { id: "bia", name: "Bia", isHost: false, done: false },
+      { id: "caio", name: "Caio", isHost: false, done: false },
     ],
     expenses: [
       { id: "beer", description: "Cerveja", cents: 9000, guestIds: ["ana"] },
     ],
   },
-  me: { id: "ana", name: "Ana", isHost: true },
+  me: { id: "ana", name: "Ana", isHost: true, done: false },
 };
 
 describe("applyChange", () => {
@@ -48,7 +48,7 @@ describe("applyChange", () => {
     const added = applyChange(base, { type: "add-expense", expense });
     expect(applyChange(added, { type: "add-expense", expense })).toEqual(added);
 
-    const guest = { id: "dani", name: "Dani", isHost: false };
+    const guest = { id: "dani", name: "Dani", isHost: false, done: false };
     const joined = applyChange({ ...base, me: null }, { type: "join", guest });
     expect(joined.me).toEqual(guest);
     expect(applyChange(joined, { type: "join", guest })).toEqual(joined);
@@ -58,6 +58,24 @@ describe("applyChange", () => {
     const state = applyChange(base, { type: "remove-guest", guestId: "ana" });
     expect(state.party.guests.map((g) => g.id)).toEqual(["bia", "caio"]);
     expect(state.party.expenses[0].guestIds).toEqual([]);
+  });
+
+  test("a guest closes and reopens their receipt", () => {
+    const done = applyChange(base, { type: "done", guestId: "ana", done: true });
+    expect(done.me?.done).toBe(true);
+    expect(done.party.guests.find((g) => g.id === "ana")?.done).toBe(true);
+    expect(done.party.guests.find((g) => g.id === "bia")?.done).toBe(false);
+    const reopened = applyChange(done, { type: "done", guestId: "ana", done: false });
+    expect(reopened.me?.done).toBe(false);
+  });
+
+  test("a new expense reopens everyone, since it might be theirs", () => {
+    let state = applyChange(base, { type: "done", guestId: "ana", done: true });
+    state = applyChange(state, { type: "done", guestId: "bia", done: true });
+    const expense = { id: "ice", description: "Gelo", cents: 1500, guestIds: [] };
+    state = applyChange(state, { type: "add-expense", expense });
+    expect(state.party.guests.every((g) => !g.done)).toBe(true);
+    expect(state.me?.done).toBe(false);
   });
 
   test("removes an expense", () => {

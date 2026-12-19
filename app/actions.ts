@@ -12,6 +12,7 @@ import {
   rememberGuest,
   removeExpense,
   removeGuest,
+  setDone,
   setShare,
 } from "@/lib/party";
 import { MAX_CENTS, MAX_TEXT, type ActionResult } from "@/lib/types";
@@ -128,6 +129,19 @@ export async function setShareAction(
 ): Promise<ActionResult> {
   return attempt(async () => {
     const guest = await requireGuest(partyId);
+    if (guest.done) {
+      throw new Error("Você já fechou sua conta. Toque em Editar pra mudar.");
+    }
     await setShare(partyId, expenseId, guest.id, shared);
+  });
+}
+
+export async function setDoneAction(
+  partyId: string,
+  done: boolean,
+): Promise<ActionResult> {
+  return attempt(async () => {
+    const guest = await requireGuest(partyId);
+    await setDone(partyId, guest.id, done);
   });
 }

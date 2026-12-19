@@ -31,7 +31,7 @@ export const getParty = cache(async (id: string): Promise<Party | null> => {
       .from("parties")
       .select(
         `id, name,
-         guests (id, seq, name, is_host),
+         guests (id, seq, name, is_host, done_at),
          expenses (id, seq, description, cents, shares (guest_id))`,
       )
       .eq("id", id)
@@ -45,7 +45,12 @@ export const getParty = cache(async (id: string): Promise<Party | null> => {
   return {
     id: party.id,
     name: party.name,
-    guests: guests.map((g) => ({ id: g.id, name: g.name, isHost: g.is_host })),
+    guests: guests.map((g) => ({
+      id: g.id,
+      name: g.name,
+      isHost: g.is_host,
+      done: g.done_at !== null,
+    })),
     expenses: party.expenses
       .toSorted((a, b) => a.seq - b.seq)
       .map((e) => ({
@@ -71,12 +76,14 @@ export const findGuestByToken = cache(
     const row = must(
       await db
         .from("guests")
-        .select("id, name, is_host")
+        .select("id, name, is_host, done_at")
         .eq("party_id", partyId)
         .eq("token", token)
         .maybeSingle(),
     );
-    return row ? { id: row.id, name: row.name, isHost: row.is_host } : null;
+    return row
+      ? { id: row.id, name: row.name, isHost: row.is_host, done: row.done_at !== null }
+      : null;
   },
 );
 
@@ -107,6 +114,17 @@ export async function addGuest(partyId: string, id: string, name: string) {
   const token = randomId(24);
   must(await db.from("guests").insert({ id, party_id: partyId, token, name }));
   return token;
+}
+
+/** Marks a guest as done marking their shares, or reopens their receipt. */
+export async function setDone(partyId: string, guestId: string, done: boolean) {
+  must(
+    await db
+      .from("guests")
+      .update({ done_at: done ? new Date().toISOString() : null })
+      .eq("id", guestId)
+      .eq("party_id", partyId),
+  );
 }
 
 export async function removeGuest(partyId: string, guestId: string) {

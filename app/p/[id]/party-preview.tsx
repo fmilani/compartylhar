@@ -19,7 +19,7 @@ export function rememberNewParty(party: NewParty) {
 
 /** A new party as it'll look once created: its host alone, no expenses, not editable yet. */
 export function PartyPreview({ party }: { party: NewParty }) {
-  const host = { id: "host", name: party.hostName, isHost: true };
+  const host = { id: "host", name: party.hostName, isHost: true, done: false };
   return (
     <PartyProvider
       preview

@@ -12,7 +12,8 @@ export type PartyChange =
   | { type: "share"; expenseId: string; guestId: string; shared: boolean }
   | { type: "add-expense"; expense: Expense }
   | { type: "remove-expense"; expenseId: string }
-  | { type: "remove-guest"; guestId: string };
+  | { type: "remove-guest"; guestId: string }
+  | { type: "done"; guestId: string; done: boolean };
 
 export function applyChange(
   { party, me }: PartyState,
@@ -42,9 +43,15 @@ export function applyChange(
       if (party.expenses.some((e) => e.id === change.expense.id)) {
         return { party, me };
       }
+      // A new expense might be anyone's, so everyone has to look again. The database does the same.
+      const reopen = (g: Guest) => (g.done ? { ...g, done: false } : g);
       return {
-        party: { ...party, expenses: [...party.expenses, change.expense] },
-        me,
+        party: {
+          ...party,
+          guests: party.guests.map(reopen),
+          expenses: [...party.expenses, change.expense],
+        },
+        me: me && reopen(me),
       };
     }
 
@@ -56,6 +63,15 @@ export function applyChange(
         },
         me,
       };
+
+    case "done": {
+      const mark = (g: Guest) =>
+        g.id === change.guestId ? { ...g, done: change.done } : g;
+      return {
+        party: { ...party, guests: party.guests.map(mark) },
+        me: me && mark(me),
+      };
+    }
 
     case "remove-guest":
       return {
