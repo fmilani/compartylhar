@@ -21,3 +21,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 Before using ui-sdk, read `node_modules/@ui-sdk/react/docs/llms.txt` and the pages of the components
 you use. To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading,
 and read `rendering.md` next to it.
+
+## Shipping
+
+Once a change is tested and you're sure it works, commit and push it to `main` without asking.
+Vercel deploys `main` to production (https://compartylhar.vercel.app) on its own.

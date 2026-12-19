@@ -2,36 +2,10 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { db, must } from "./db";
+import { randomId } from "./ids";
+import type { Guest, Party } from "./types";
 
-export type Guest = {
-  id: string;
-  name: string;
-  isHost: boolean;
-};
-
-export type Expense = {
-  id: string;
-  description: string;
-  cents: number;
-  /** Ids of the guests sharing this expense, in the order they joined. */
-  guestIds: string[];
-};
-
-export type Party = {
-  id: string;
-  name: string;
-  guests: Guest[];
-  expenses: Expense[];
-};
-
-const ALPHABET =
-  "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-/** A random, URL-safe id. 12 characters for party ids, 24 for secret tokens. */
-export function randomId(length = 12) {
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("");
-}
+export type { Expense, Guest, Party } from "./types";
 
 const cookieName = (partyId: string) => `guest-${partyId}`;
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -111,26 +85,27 @@ export async function getGuestTokens(guestIds: string[]) {
   const rows = must(
     await db.from("guests").select("id, token").in("id", guestIds),
   );
-  return new Map((rows ?? []).map((r) => [r.id, r.token]));
+  return Object.fromEntries((rows ?? []).map((r) => [r.id, r.token]));
 }
 
-export async function createParty(name: string, hostName: string) {
-  const partyId = randomId();
+/** Creates a party and its host. The browser picks the party id, so it can show it right away. */
+export async function createParty(id: string, name: string, hostName: string) {
   const token = randomId(24);
   must(
     await db.rpc("create_party", {
-      party_id: partyId,
+      party_id: id,
       party_name: name,
       host_name: hostName,
       host_token: token,
     }),
   );
-  return { partyId, token };
+  return token;
 }
 
-export async function addGuest(partyId: string, name: string) {
+/** Adds a guest under the id the browser picked, and returns their secret token. */
+export async function addGuest(partyId: string, id: string, name: string) {
   const token = randomId(24);
-  must(await db.from("guests").insert({ party_id: partyId, token, name }));
+  must(await db.from("guests").insert({ id, party_id: partyId, token, name }));
   return token;
 }
 
@@ -147,14 +122,9 @@ export async function removeGuest(partyId: string, guestId: string) {
 
 export async function addExpense(
   partyId: string,
-  description: string,
-  cents: number,
+  expense: { id: string; description: string; cents: number },
 ) {
-  must(
-    await db
-      .from("expenses")
-      .insert({ party_id: partyId, description, cents }),
-  );
+  must(await db.from("expenses").insert({ ...expense, party_id: partyId }));
 }
 
 export async function removeExpense(partyId: string, expenseId: string) {
@@ -181,7 +151,7 @@ export async function setShare(
       .eq("party_id", partyId)
       .maybeSingle(),
   );
-  if (!expense) throw new Error("Expense not found");
+  if (!expense) return;
 
   if (shared) {
     must(

@@ -1,20 +1,38 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
-import { createPartyAction } from "./actions";
+import { randomId } from "@/lib/ids";
+import { MAX_TEXT } from "@/lib/types";
+import { useCreateParty } from "./party-creator";
 
 export function CreatePartyForm() {
-  const [state, action, pending] = useActionState(createPartyAction, undefined);
+  const create = useCreateParty();
+  const [error, setError] = useState("");
 
   return (
-    <form action={action} className="mt-4 grid gap-4">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const name = String(data.get("name") ?? "").trim().slice(0, MAX_TEXT);
+        const hostName = String(data.get("hostName") ?? "")
+          .trim()
+          .slice(0, MAX_TEXT);
+        if (!name || !hostName) {
+          return setError("Dá um nome pra festa e diz como você se chama.");
+        }
+        setError("");
+        create({ id: randomId(), name, hostName });
+      }}
+      className="mt-4 grid gap-4"
+    >
       <Field name="name">
         <FieldLabel className="eyebrow">Nome da festa</FieldLabel>
         <Input
           required
-          maxLength={60}
+          maxLength={MAX_TEXT}
           placeholder="Churrasco de sábado"
           className="input mt-1.5"
         />
@@ -23,19 +41,19 @@ export function CreatePartyForm() {
         <FieldLabel className="eyebrow">Seu nome</FieldLabel>
         <Input
           required
-          maxLength={60}
+          maxLength={MAX_TEXT}
           autoComplete="given-name"
           placeholder="Como a galera te chama"
           className="input mt-1.5"
         />
       </Field>
-      {state?.error && (
+      {error && (
         <p role="alert" className="text-sm font-semibold text-coral">
-          {state.error}
+          {error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="btn-coral mt-1">
-        {pending ? "Criando…" : "Criar festa →"}
+      <button type="submit" className="btn-coral mt-1">
+        Criar festa →
       </button>
     </form>
   );

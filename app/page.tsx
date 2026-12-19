@@ -1,5 +1,6 @@
 import { Avatar, Check, Receipt, ReceiptTotal } from "@/components/receipt";
 import { CreatePartyForm } from "./create-party-form";
+import { PartyCreator } from "./party-creator";
 
 const sample = [
   { item: "Cerveja", value: "R$ 22,50", on: true },
@@ -11,6 +12,7 @@ const sample = [
 
 export default function Home() {
   return (
+    <PartyCreator>
     <div className="grid items-start gap-10 pt-4 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pt-10">
       <section>
         <p className="eyebrow">Dividir a conta da festa</p>
@@ -79,5 +81,6 @@ export default function Home() {
         ))}
       </ol>
     </div>
+    </PartyCreator>
   );
 }

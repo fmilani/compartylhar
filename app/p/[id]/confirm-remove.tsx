@@ -10,7 +10,10 @@ import {
   AlertDialogTrigger,
 } from "@ui-sdk/react/alert-dialog";
 
-/** A small remove button that asks before running `onConfirm`. */
+/**
+ * A small remove button that asks first. `onConfirm` removes the thing optimistically, so the
+ * dialog closes at once instead of waiting on the server.
+ */
 export function ConfirmRemove({
   title,
   description,
@@ -18,10 +21,14 @@ export function ConfirmRemove({
 }: {
   title: string;
   description: string;
-  onConfirm: () => Promise<void>;
+  onConfirm: () => void;
 }) {
   return (
-    <AlertDialog pendingAnnouncement="Removendo">
+    <AlertDialog
+      onOpenChange={(open, details) => {
+        if (!open && details.returnValue === "confirm") onConfirm();
+      }}
+    >
       <AlertDialogTrigger aria-label={title} className="btn-icon">
         <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5">
           <path
@@ -40,7 +47,7 @@ export function ConfirmRemove({
         </AlertDialogDescription>
         <div className="mt-6 flex justify-end gap-3">
           <AlertDialogClose className="btn-paper">Cancelar</AlertDialogClose>
-          <AlertDialogClose value="confirm" action={onConfirm} className="btn-coral">
+          <AlertDialogClose value="confirm" className="btn-coral">
             Remover
           </AlertDialogClose>
         </div>

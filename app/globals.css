@@ -114,6 +114,22 @@
     drop-shadow(4px 4px 0 var(--color-ink));
 }
 
+/* A new line on a receipt slides in. */
+@keyframes line-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes line-in {
+    from {
+      opacity: 1;
+    }
+  }
+}
+
 /* Toasts stack at the bottom center, newest in front. ui-sdk places the region. */
 [data-slot="toast-region"] {
   margin-bottom: 1rem;

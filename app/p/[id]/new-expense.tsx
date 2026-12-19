@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import {
@@ -9,33 +9,57 @@ import {
   NumberInputGroup,
 } from "@ui-sdk/react/number-input";
 import { addExpenseAction } from "@/app/actions";
+import { MAX_CENTS, MAX_TEXT } from "@/lib/types";
+import { useParty } from "./party-context";
 
-export function NewExpense({ partyId }: { partyId: string }) {
+export function NewExpense() {
+  const { party, run, preview } = useParty();
   const form = useRef<HTMLFormElement>(null);
-  const [state, action, pending] = useActionState(
-    addExpenseAction.bind(null, partyId),
-    undefined,
-  );
+  const [value, setValue] = useState<number | null>(null);
+  const [error, setError] = useState("");
 
-  // Ready for the next expense once one is added.
-  useEffect(() => {
-    if (state?.ok) {
-      form.current?.reset();
-      form.current?.querySelector("input")?.focus();
+  function add(formData: FormData) {
+    const description = String(formData.get("description") ?? "")
+      .trim()
+      .slice(0, MAX_TEXT);
+    const cents = Math.round((value ?? 0) * 100);
+    if (!description) return setError("Descreva a despesa.");
+    if (cents <= 0 || cents > MAX_CENTS) {
+      return setError("Coloque um valor maior que zero.");
     }
-  }, [state]);
+    setError("");
+
+    // The id is made here, so the line shows at once and keeps its key when the server confirms it.
+    const expense = { id: crypto.randomUUID(), description, cents, guestIds: [] };
+    run({ type: "add-expense", expense }, () =>
+      addExpenseAction(party.id, { id: expense.id, description, cents }),
+    );
+
+    // Ready for the next expense right away.
+    form.current?.reset();
+    setValue(null);
+    form.current?.querySelector<HTMLInputElement>("input")?.focus();
+  }
 
   return (
     <form
       ref={form}
-      action={action}
-      className="mt-3 grid grid-cols-[1fr_8.5rem] gap-3 sm:grid-cols-[1fr_9rem_auto] sm:items-end"
+      onSubmit={(event) => {
+        event.preventDefault();
+        add(new FormData(event.currentTarget));
+      }}
+      className="mt-3"
     >
+      {/* Disabled for the moment a new party is still being created. */}
+      <fieldset
+        disabled={preview}
+        className="grid grid-cols-[1fr_8.5rem] gap-3 disabled:opacity-60 sm:grid-cols-[1fr_9rem_auto] sm:items-end"
+      >
       <Field name="description" className="col-span-2 sm:col-span-1">
         <FieldLabel className="eyebrow">O que foi</FieldLabel>
         <Input
           required
-          maxLength={60}
+          maxLength={MAX_TEXT}
           placeholder="Cerveja, picanha, gelo…"
           className="input mt-1.5"
         />
@@ -44,6 +68,8 @@ export function NewExpense({ partyId }: { partyId: string }) {
         <NumberInput
           name="value"
           required
+          value={value}
+          onValueChange={setValue}
           min={0.01}
           step={0.01}
           locale="pt-BR"
@@ -58,14 +84,15 @@ export function NewExpense({ partyId }: { partyId: string }) {
           </NumberInputGroup>
         </NumberInput>
       </Field>
-      <button type="submit" disabled={pending} className="btn-ink self-end">
-        {pending ? "…" : "+ Adicionar"}
+      <button type="submit" className="btn-ink self-end">
+        + Adicionar
       </button>
-      {state?.error && (
+      {error && (
         <p role="alert" className="col-span-full text-sm font-semibold text-coral">
-          {state.error}
+          {error}
         </p>
       )}
+      </fieldset>
     </form>
   );
 }
